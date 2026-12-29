@@ -7,7 +7,7 @@
 
 - EDHRECのカード画像を、Scryfallの日本語印刷版画像へ差し替える
 - Scryfall TaggerとScryfall検索結果のカード一覧でも、カード画像を日本語印刷版画像へ差し替える
-- 日本語印刷版がない場合は、英語通常版へフォールバックする
+- 日本語印刷版がない場合は英語通常版を探す。画像IDから検索した場合は元の版も候補にし、差し替え先が得られなければ元画像を残す
 - 両面カードは、EDHRECが裏面画像を出している場合に裏面を選ぶ
 - ショーケース、拡張アート、ボーダーレス、プロモ系などはなるべく避ける
 - 横長サムネイルやbattle/planar/scheme/vanguard系layoutは、文字つぶれ防止のため差し替えない
@@ -48,7 +48,7 @@ Scryfall公式FAQでは、`api.scryfall.com` へのアクセスを10リクエス
 - `REQUEST_GAP = 250` でAPI呼び出しを直列化し、通信開始の間隔を最低250ミリ秒にする（最大約4req/sec）
 - Web LocksとlocalStorageが使える環境では、同一オリジンのタブ間でも通信間隔と429の待機時間を共有する。別オリジン・別ブラウザ・他の拡張機能との合算制御は行わない
 - `pending` で同じカード名や同じScryfall IDの同時リクエストをまとめる
-- `localStorage` に7日間キャッシュし、同じカードの再検索を減らす
+- `localStorage` の検索結果は7日間有効。保存時に800件を超えると古い順に削除する
 - EDHRECではリンクの先読みを止め、IntersectionObserverで画面と前後300pxの画像のみ取得する
 - Scryfall系の先読みは画像付きかつ画面近くのリンクに限定し、1回のスキャンで最大80件
 - 1回のスキャンで画像を先読みする件数は最大40件
@@ -67,12 +67,13 @@ https://scryfall.com/docs/faqs/i-m-having-trouble-accessing-the-scryfall-api-or-
 
 ## 保存データ
 
-ブラウザの `localStorage` にだけ保存します。
+ブラウザの `localStorage` に、サイトのオリジンごとに保存します。
 
-```text
-edhrec-ja-image-cache-v2
-edhrec-ja-image-favorites-v1
-```
+| キー | 内容 |
+| --- | --- |
+| `edhrec-ja-image-cache-v2` | カードの検索結果と取得時刻 |
+| `edhrec-ja-image-favorites-v1` | お気に入り |
+| `edhrec-ja-scryfall-last-request-v1` | Web Locks利用時にタブ間で共有するAPIの最終リクエスト時刻。429のときは待機期限を記録 |
 
 お気に入り情報を外部サーバーへ送信する処理はありません。
 
